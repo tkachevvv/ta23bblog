@@ -45,7 +45,7 @@ class PublicController extends Controller
     public function user(User $user)
     {
         $posts = $user->posts()->with('user')->withCount('comments', 'likes')->latest()->simplePaginate(16);
-        return view('welcome', compact('posts'));
+        return view('user', compact('posts', 'user'));
     }
 
     public function tag(Tag $tag)
@@ -59,8 +59,22 @@ class PublicController extends Controller
         return view('welcome', compact('posts', 'tag'));
     }
 
-    public function category(Category $category){
+    public function category(Category $category)
+    {
         $posts = $category->posts()->with('user')->withCount('comments', 'likes')->latest()->simplePaginate(16);
         return view('welcome', compact('posts'));
+    }
+
+    public function follow(User $user)
+    {
+        if ($user->id !== auth()->id()) {
+            $follower = $user->followers()->where('follower_id', auth()->id())->first();
+            if ($follower) {
+                $user->followers()->detach($follower);
+            } else {
+                $user->followers()->attach(auth()->user());
+            }
+        }
+        return redirect()->back();
     }
 }
